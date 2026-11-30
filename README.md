@@ -2,6 +2,8 @@
 
 Site e painel administrativo da **Só Filhotes**, loja de filhotes há 29 anos no Shopping Santa Úrsula, em Ribeirão Preto. O projeto foi feito como trabalho do semestre.
 
+🌐 **Site no ar:** https://sofilhotes.vercel.app/
+
 ---
 
 ## ⚡ Resumo rápido (leia primeiro)
@@ -11,7 +13,7 @@ Site e painel administrativo da **Só Filhotes**, loja de filhotes há 29 anos n
 - Mostra os filhotes da loja, com foto, raça, idade, preço, vacinas e documentação.
 - O cliente pode filtrar, buscar e marcar favoritos.
 - Quando o cliente se interessa, ele deixa **nome e telefone**. O contato fica salvo para a equipe e o **WhatsApp da loja abre com a mensagem pronta**.
-- A equipe entra no **painel** (com login) para cadastrar filhotes, mudar o status (Disponível / Reservado / Vendido) e responder os interessados.
+- A equipe entra no **painel** (com login) para cadastrar filhotes, enviar fotos, mudar o status (Disponível / Reservado / Vendido) e responder os interessados.
 
 **As páginas**
 
@@ -27,29 +29,22 @@ Site e painel administrativo da **Só Filhotes**, loja de filhotes há 29 anos n
 **Como os dados andam**
 
 ```
-páginas (site e painel)  →  js/api.js  →  hoje: salva no próprio navegador (modo demonstração)
-                                        →  depois: chama o servidor do back-end
+páginas (site e painel)  →  js/api.js  →  Supabase (banco de dados, login e fotos)
 ```
 
-Todas as páginas pedem os dados ao arquivo `js/api.js`. Quando o back-end ficar pronto, **só esse arquivo muda** (e só uma linha dele).
+Todas as páginas pedem os dados ao arquivo `js/api.js`, que conversa com o **Supabase**. O resto do código não sabe de onde os dados vêm.
 
 ---
 
-## ✅ Próximos passos do back-end
+## Tecnologias
 
-1. **Escolher a tecnologia** que a turma usa (ex.: Node + Express com MySQL ou SQLite).
-2. **Criar as tabelas**:
-   - `filhotes`: os campos do objeto **Filhote** (lá embaixo)
-   - `interessados`: os campos do objeto **Interessado**
-   - `usuarios`: e-mail e senha da equipe (guardar a senha com hash, nunca em texto puro)
-3. **Colocar os dados iniciais**. Os 6 filhotes de exemplo estão em `js/api.js`, na lista `FILHOTES_EXEMPLO`.
-4. **Fazer as 8 rotas** da tabela [Rotas esperadas](#rotas-esperadas), respondendo em JSON no mesmo formato dos exemplos.
-5. **Login**: `POST /login` confere a senha e devolve um `token`. As rotas marcadas com "sim" precisam recusar pedidos sem token válido, respondendo **401**.
-6. **Liberar CORS**, porque o site e o servidor rodam em endereços diferentes.
-7. **Ligar o front**: preencher `API_URL` no começo de `js/api.js` com o endereço do servidor (ex.: `http://localhost:3000`) e testar o site e o painel. Tudo deve funcionar igual ao modo demonstração.
-8. **Publicar** o servidor (ex.: Render ou Railway) e trocar o `API_URL` pelo endereço público.
-
-> Hoje o painel recebe **o link** da foto. Se quiserem enviar o arquivo da foto, vai precisar de uma rota nova de upload. Combinem juntos o formato.
+| Parte | Tecnologia |
+|---|---|
+| Front-end | HTML, CSS e JavaScript puro (sem framework e sem build) |
+| Banco de dados | Supabase (PostgreSQL), tabelas `filhotes` e `interessados` |
+| Login da equipe | Supabase Auth (e-mail e senha) |
+| Fotos dos filhotes | Supabase Storage, bucket `fotos-filhotes` |
+| Hospedagem | Vercel, publicando a branch `main` do GitHub |
 
 ---
 
@@ -62,13 +57,11 @@ Não precisa instalar nada.
    - Se preferir, use a extensão **Live Server** do VS Code.
 3. Para entrar no painel, clique em **"Acesso administrativo"** no rodapé ou abra **`admin.html`**.
 
-**Login de demonstração**
+> Mesmo rodando no seu computador, o site usa o **mesmo banco do Supabase** do site no ar. Tudo o que for cadastrado ou apagado no painel aparece também em https://sofilhotes.vercel.app/.
 
-| E-mail | Senha |
-|---|---|
-| `admin@sofilhotes.com` | `admin123` |
+**Acesso ao painel**
 
-> Enquanto o back-end não estiver ligado, os dados ficam salvos **no próprio navegador**. Para voltar aos dados originais, use o botão **"Restaurar dados de exemplo"** na tela de estoque do painel.
+O painel usa as contas cadastradas no Supabase. Para criar uma conta para alguém da equipe: **Supabase → Authentication → Users → Add user**, informando e-mail e senha.
 
 ---
 
@@ -86,7 +79,9 @@ Não precisa instalar nada.
 - Login e botão Sair
 - Visão geral com totais, gráfico do estoque e interessados recentes
 - Estoque: cadastrar, editar, excluir e mudar status
-- Campo de preço aceita `3500`, `3.500` ou `3.499,90`; em branco, aparece "Consultar"
+- Nome do filhote é opcional: sem nome, o site e o painel mostram "Filhote de" + raça
+- Foto do filhote: **enviar o arquivo do computador** (vai para o Supabase Storage) ou colar um link
+- Campo de preço com máscara de moeda: os números entram pelos centavos (`350000` vira `3.500,00`); colar `3.499,90` ou `3500` também funciona; em branco, aparece "Consultar"
 - Interessados: **Responder no WhatsApp** e **Marcar como atendido**
 
 ---
@@ -105,7 +100,8 @@ Não precisa instalar nada.
 │   ├── site.css        → estilos do site
 │   └── admin.css       → estilos do painel
 ├── js/
-│   ├── api.js          → TODA a comunicação com os dados (demonstração ou servidor)
+│   ├── config.js       → endereço e chave pública do Supabase
+│   ├── api.js          → TODA a comunicação com o Supabase
 │   ├── comum.js        → funções usadas no site e no painel (preço, idade, WhatsApp, janelas…)
 │   ├── site.js         → partes do site usadas em todas as páginas (card, favoritos, formulário, menu)
 │   ├── admin.js        → painel
@@ -118,40 +114,64 @@ Não precisa instalar nada.
 
 > O cabeçalho e o rodapé se repetem em todas as páginas `.html`. Se mudar um link do menu, mude em todas.
 
+Todas as páginas carregam os scripts nesta ordem: `js/config.js` → SDK do Supabase (CDN) → `js/api.js` → `js/comum.js` → o script da página.
+
 ---
 
 ## Divisão do trabalho
 
 | Parte | Responsável |
 |---|---|
-| Front-end (este repositório) | Lorenzo ([@loorenzofe](https://github.com/loorenzofe)) |
-| Back-end (API e banco de dados) | _nome do colega_ |
+| Front-end (site e painel) | Lorenzo ([@loorenzofe](https://github.com/loorenzofe)) |
+| Back-end (API e banco de dados) | Arthur ([@ArthurBis](https://github.com/ArthurBis)) |
 
 ---
 
-## Contrato com o back-end
+## Back-end (Supabase)
 
-O front nunca acessa os dados diretamente: tudo passa por **`js/api.js`**.
+### Configuração
+
+Os dados de conexão ficam em **`js/config.js`**:
 
 ```js
-// js/api.js — deixe vazio para o modo demonstração
-const API_URL = 'http://localhost:3000';
+const SUPABASE_URL = 'https://xxxx.supabase.co';
+const SUPABASE_ANON_KEY = '...';
 ```
 
-### Rotas esperadas
+Os dois valores ficam em **Supabase → Project Settings → API**. A chave `anon` é **pública por design**: quem protege os dados são as políticas de segurança (RLS) das tabelas, não o segredo dessa chave. Por isso o arquivo pode ficar no GitHub.
 
-| Método | Rota | Precisa de login? | Corpo enviado | Resposta |
-|---|---|---|---|---|
-| `GET` | `/filhotes` | não | — | lista de **Filhote** |
-| `POST` | `/filhotes` | sim | **Filhote** sem `id` | **Filhote** criado (com `id`) |
-| `PUT` | `/filhotes/:id` | sim | **Filhote** completo | **Filhote** atualizado |
-| `DELETE` | `/filhotes/:id` | sim | — | `204` (sem corpo) |
-| `POST` | `/interessados` | não | `{ nome, telefone, filhoteId, mensagem }` | **Interessado** criado |
-| `GET` | `/interessados` | sim | — | lista de **Interessado** |
-| `PATCH` | `/interessados/:id` | sim | `{ atendido: true }` | **Interessado** atualizado |
-| `POST` | `/login` | não | `{ email, senha }` | `{ token, nome }` |
+### Funções do `js/api.js`
 
-### Filhote
+O site e o painel só chamam estas funções do objeto `Api`:
+
+| Função | O que faz no Supabase | Precisa de login? |
+|---|---|---|
+| `listarFilhotes()` | lê a tabela `filhotes` | não |
+| `salvarFilhote(filhote)` | insere (sem `id`) ou atualiza (com `id`) em `filhotes` | sim |
+| `excluirFilhote(id)` | apaga de `filhotes` | sim |
+| `enviarFoto(arquivo)` | envia a imagem para o bucket `fotos-filhotes` e devolve o link público | sim |
+| `registrarInteresse({ nome, telefone, filhoteId, mensagem })` | insere em `interessados` | não |
+| `listarInteressados()` | lê a tabela `interessados` | sim |
+| `marcarAtendido(id, atendido)` | atualiza `atendido` em `interessados` | sim |
+| `entrar(email, senha)` / `sair()` / `sessaoAtual()` | login e logout pelo Supabase Auth | — |
+
+### Regras de acesso (RLS)
+
+As políticas configuradas no Supabase precisam garantir que:
+
+- **visitante (sem login)** pode **ler** `filhotes` e **inserir** em `interessados`, mas **não pode ler** `interessados` (os telefones dos clientes ficam protegidos);
+- **equipe logada** pode ler, inserir, alterar e apagar nas duas tabelas e enviar arquivos para o bucket `fotos-filhotes`;
+- o bucket `fotos-filhotes` é **público para leitura**, para as fotos aparecerem no site.
+
+### Erros
+
+`js/api.js` traduz os erros do Supabase para mensagens em português. Senha errada, sessão vencida ou falta de permissão voltam com status **401**, e o painel volta para a tela de login.
+
+---
+
+## Formato dos dados
+
+### Filhote (tabela `filhotes`)
 
 ```json
 {
@@ -164,7 +184,7 @@ const API_URL = 'http://localhost:3000';
   "status": "Disponível",
   "porte": "Pequeno",
   "pelagem": "Laranja",
-  "foto": "https://exemplo.com/thor.jpg",
+  "foto": "https://xxxx.supabase.co/storage/v1/object/public/fotos-filhotes/thor.jpg",
   "descricao": "Carinhoso, equilibrado e muito sociável.",
   "saude": {
     "vacinas": ["V8/V10", "Antirrábica"],
@@ -177,52 +197,33 @@ const API_URL = 'http://localhost:3000';
 
 | Campo | Tipo | Observação |
 |---|---|---|
-| `id` | número | gerado pelo back-end |
+| `id` | número | gerado pelo banco |
+| `nome` | texto | opcional; vazio → o site mostra "Filhote de" + raça (ex.: "Filhote de Chihuahua") |
 | `sexo` | texto | `"Macho"` ou `"Fêmea"` |
-| `nascimento` | texto | data `AAAA-MM-DD` (a idade é calculada no front) |
+| `nascimento` | data | `AAAA-MM-DD` (a idade é calculada no front) |
 | `preco` | número ou `null` | em reais, pode ter centavos (`3499.9`); `null` = "Consultar" |
 | `status` | texto | `"Disponível"`, `"Reservado"` ou `"Vendido"` |
 | `porte` | texto | `"Pequeno"`, `"Médio"` ou `"Grande"` |
 | `foto` | texto | link da imagem; pode ser vazio |
-| `saude.vacinas` | lista de texto | opções do front: `V8/V10`, `Antirrábica`, `Gripe canina`, `Giárdia` |
+| `saude` | JSON | `vacinas` é uma lista; opções do front: `V8/V10`, `Antirrábica`, `Gripe canina`, `Giárdia` |
 
-### Interessado
+### Interessado (tabela `interessados`)
 
-```json
-{
-  "id": 7,
-  "nome": "Mariana Alves",
-  "telefone": "(16) 98811-2233",
-  "filhoteId": 1,
-  "filhoteNome": "Thor",
-  "mensagem": "Gostaria de saber mais sobre disponibilidade.",
-  "criadoEm": "2026-09-28T14:32:00.000Z",
-  "atendido": false
-}
-```
+No banco as colunas usam `snake_case`. O `js/api.js` converte para o formato usado no front:
 
-- `filhoteId` e `filhoteNome` podem ser `null` (contato geral, sem filhote escolhido).
-- `filhoteNome` e `criadoEm` são preenchidos pelo back-end.
-
-### Login e erros
-
-- Depois do `POST /login`, o front envia o token em toda rota que precisa de login:
-  `Authorization: Bearer <token>`
-- Token inválido ou vencido → responda **401**: o painel volta para a tela de login.
-- Senha errada no `/login` → responda **401** com `{ "mensagem": "E-mail ou senha incorretos." }`.
-- Em qualquer erro, se possível responda `{ "mensagem": "texto do erro" }`: o front mostra esse texto na tela.
+| Coluna no banco | No front | Observação |
+|---|---|---|
+| `id` | `id` | gerado pelo banco |
+| `nome` | `nome` | |
+| `telefone` | `telefone` | ex.: `(16) 98811-2233` |
+| `filhote_id` | `filhoteId` | pode ser `null` (contato geral) |
+| `filhote_nome` | `filhoteNome` | preenchido pelo `api.js` ao registrar; pode ser `null` |
+| `mensagem` | `mensagem` | |
+| `criado_em` | `criadoEm` | data e hora, preenchida pelo banco |
+| `atendido` | `atendido` | `false` ao registrar |
 
 ---
 
-## Publicar no GitHub Pages
+## Publicação (Vercel)
 
-1. No repositório, vá em **Settings → Pages**.
-2. Em **Branch**, escolha `main` e a pasta `/ (root)` e clique em **Save**.
-3. Em alguns minutos o site fica em `https://loorenzofe.github.io/petshopAlfa2.0/`
-
----
-
-## Pendências
-
-- [ ] As fotos vêm do Unsplash (uso gratuito) e precisam de internet. Para a apresentação, vale baixar as fotos para `assets/fotos/` e trocar os links em `js/api.js` e nas páginas.
-- [ ] Ligar o `API_URL` quando o back-end estiver pronto.
+O site está publicado na **Vercel**, ligada a este repositório do GitHub. Cada `push` na branch `main` atualiza https://sofilhotes.vercel.app/ automaticamente. Não há etapa de build: a Vercel serve os arquivos como estão.
