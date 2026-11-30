@@ -202,8 +202,9 @@
 
         <div class="form-grid">
           <label>
-            <span>Nome *</span>
-            <input id="dogName" required maxlength="40" placeholder="Ex.: Thor" />
+            <span>Nome</span>
+            <input id="dogName" maxlength="40" placeholder="Opcional. Ex.: Thor" aria-describedby="dogNameHint" />
+            <small class="hint" id="dogNameHint">Em branco, o site mostra “Filhote de” e a raça.</small>
           </label>
           <label>
             <span>Raça *</span>

@@ -206,10 +206,11 @@ const Api = (() => {
     if (filhoteId) {
       try {
         const filhote = await chamar(
-          supabaseClient.from('filhotes').select('nome').eq('id', filhoteId).maybeSingle(),
+          supabaseClient.from('filhotes').select('nome, raca').eq('id', filhoteId).maybeSingle(),
           'buscar filhote'
         );
-        filhoteNome = filhote ? filhote.nome : null;
+        // O nome é opcional: sem nome, guarda "Filhote de <raça>" para a equipe saber qual é
+        if (filhote) filhoteNome = (filhote.nome || '').trim() || `Filhote de ${filhote.raca}`;
       } catch {
         filhoteNome = null; // não é crítico: segue sem o nome
       }

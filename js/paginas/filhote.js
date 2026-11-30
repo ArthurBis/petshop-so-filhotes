@@ -16,19 +16,19 @@ function renderizarDetalhe(f) {
   const vacinas = saude.vacinas && saude.vacinas.length ? saude.vacinas.map(escapar).join(', ') : 'Não informadas';
   const nascimento = f.nascimento ? new Date(`${f.nascimento}T12:00:00`).toLocaleDateString('pt-BR') : '—';
 
-  document.title = `${f.nome} — ${f.raca} | Só Filhotes`;
-  $('#migalhaNome').textContent = f.nome;
+  document.title = `${temNome(f) ? `${f.nome} — ${f.raca}` : nomeFilhote(f)} | Só Filhotes`;
+  $('#migalhaNome').textContent = nomeFilhote(f);
 
   $('#detalhe').innerHTML = `
     <div class="detail-page">
       <div class="detail-photo">
-        <img data-foto src="${escapar(f.foto || FOTO_PADRAO)}" alt="Foto de ${escapar(f.nome)}, ${escapar(f.raca)}">
+        <img data-foto src="${escapar(f.foto || FOTO_PADRAO)}" alt="Foto de ${escapar(temNome(f) ? `${f.nome}, ${f.raca}` : nomeFilhote(f))}">
       </div>
 
       <div class="detail-info">
         <span class="status-badge ${classeStatus(f.status)}">${escapar(f.status)}</span>
-        <h1>${escapar(f.nome)}</h1>
-        <div class="dog-breed">${escapar(f.raca)}</div>
+        <h1>${escapar(nomeFilhote(f))}</h1>
+        ${temNome(f) ? `<div class="dog-breed">${escapar(f.raca)}</div>` : ''}
         <div class="detail-price">${formatarPreco(f.preco)}</div>
         <p class="detail-description">${escapar(f.descricao)}</p>
 

@@ -23,6 +23,17 @@ function escapar(valor = '') {
   return String(valor ?? '').replace(/[&<>'"]/g, (c) => trocas[c]);
 }
 
+/* ---------- Nome do filhote (o nome é opcional no cadastro) ---------- */
+function temNome(f) {
+  return Boolean(f && String(f.nome ?? '').trim());
+}
+
+// "Thor" · sem nome → "Filhote de Spitz Alemão"
+function nomeFilhote(f) {
+  if (temNome(f)) return String(f.nome).trim();
+  return f && f.raca ? `Filhote de ${f.raca}` : 'Filhote';
+}
+
 /* ---------- Formatação ---------- */
 // 3500 → "R$ 3.500" · 3499.9 → "R$ 3.499,90" · null → "Consultar"
 function formatarPreco(valor) {

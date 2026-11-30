@@ -108,16 +108,16 @@ function cardFilhote(f) {
           <img data-foto src="${escapar(f.foto || FOTO_PADRAO)}" alt="" loading="lazy">
         </a>
         <span class="dog-status ${classeStatus(f.status)}">${escapar(f.status)}</span>
-        <button class="favorite-btn ${favorito ? 'active' : ''}" data-acao="favoritar" data-id="${f.id}" data-nome="${escapar(f.nome)}"
-                aria-pressed="${favorito}" aria-label="${favorito ? 'Remover' : 'Adicionar'} ${escapar(f.nome)} ${favorito ? 'dos' : 'aos'} favoritos">
+        <button class="favorite-btn ${favorito ? 'active' : ''}" data-acao="favoritar" data-id="${f.id}" data-nome="${escapar(nomeFilhote(f))}"
+                aria-pressed="${favorito}" aria-label="${favorito ? 'Remover' : 'Adicionar'} ${escapar(nomeFilhote(f))} ${favorito ? 'dos' : 'aos'} favoritos">
           ${favorito ? '♥' : '♡'}
         </button>
       </div>
       <div class="dog-content">
         <div class="dog-head">
           <div>
-            <h3><a href="${link}">${escapar(f.nome)}</a></h3>
-            <div class="dog-breed">${escapar(f.raca)}</div>
+            <h3><a href="${link}">${escapar(nomeFilhote(f))}</a></h3>
+            ${temNome(f) ? `<div class="dog-breed">${escapar(f.raca)}</div>` : ''}
           </div>
           <b class="dog-price">${formatarPreco(f.preco)}</b>
         </div>
@@ -129,7 +129,7 @@ function cardFilhote(f) {
         ${saude.length ? `<div class="dog-health">${saude.map((s) => `<span>✓ ${s}</span>`).join('')}</div>` : ''}
         <p class="dog-desc">${escapar(f.descricao)}</p>
         <div class="dog-card-actions">
-          <a class="detail-btn" href="${link}">Ver detalhes<span class="sr-only"> de ${escapar(f.nome)}</span></a>
+          <a class="detail-btn" href="${link}">Ver detalhes<span class="sr-only"> de ${escapar(nomeFilhote(f))}</span></a>
           <button class="whatsapp-btn" data-acao="interesse" data-id="${f.id}" ${vendido ? 'disabled' : ''}>
             ${vendido ? 'Já tem um lar' : 'Tenho interesse'}
           </button>
@@ -225,7 +225,7 @@ function prepararFormularioInteresse(raiz, filhotes, filhoteId = null) {
   const opcoes = ordenarPorStatus(filhotes).filter((f) => f.status !== 'Vendido');
   $('select[name="filhote"]', raiz).innerHTML =
     '<option value="">Ainda não escolhi</option>' +
-    opcoes.map((f) => `<option value="${f.id}">${escapar(f.nome)} — ${escapar(f.raca)}</option>`).join('');
+    opcoes.map((f) => `<option value="${f.id}">${escapar(nomeFilhote(f))} — ${escapar(temNome(f) ? f.raca : f.sexo)}</option>`).join('');
   $('select[name="filhote"]', raiz).value = opcoes.some((f) => f.id === filhoteId) ? String(filhoteId) : '';
 
   $('.interest-step-form', raiz).classList.remove('hidden');
@@ -242,7 +242,7 @@ async function abrirInteresse(filhoteId = null) {
     /* sem a lista, o formulário funciona só com "Ainda não escolhi" */
   }
   const filhote = filhotes.find((f) => f.id === filhoteId);
-  $('#miTitulo').textContent = filhote ? `Interesse em ${filhote.nome}` : 'Fale com a equipe';
+  $('#miTitulo').textContent = filhote ? `Interesse em ${nomeFilhote(filhote)}` : 'Fale com a equipe';
   prepararFormularioInteresse(raiz, filhotes, filhoteId);
   abrirModal('interestModal');
 }
@@ -259,7 +259,7 @@ function marcarErro(campo, mensagem) {
 
 function montarMensagemWhatsApp(nome, filhote, mensagem) {
   let texto = filhote
-    ? `Olá! Meu nome é ${nome}. Vi ${filhote.nome}, da raça ${filhote.raca}, no site da Só Filhotes e gostaria de saber mais informações.`
+    ? `Olá! Meu nome é ${nome}. Vi ${temNome(filhote) ? `${filhote.nome}, da raça ${filhote.raca},` : `um filhote de ${filhote.raca} (${filhote.sexo})`} no site da Só Filhotes e gostaria de saber mais informações.`
     : `Olá! Meu nome é ${nome}. Encontrei a Só Filhotes pelo site e gostaria de conhecer os filhotes disponíveis.`;
   if (mensagem) texto += `\n\n${mensagem}`;
   return texto;

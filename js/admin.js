@@ -203,7 +203,7 @@ function renderizarTabelaResumo() {
         <div class="mini-row">
           <div class="mini-dog">
             <img data-foto src="${escapar(f.foto || FOTO_PADRAO)}" alt="">
-            <div><b>${escapar(f.nome)}</b><small>${escapar(f.raca)}</small></div>
+            <div><b>${escapar(nomeFilhote(f))}</b><small>${escapar(temNome(f) ? f.raca : 'Sem nome')}</small></div>
           </div>
           <span>${escapar(calcularIdade(f.nascimento))}</span>
           <span>${formatarPreco(f.preco)}</span>
@@ -219,7 +219,7 @@ function renderizarEstoque() {
   const busca = $('#adminSearch').value.trim().toLowerCase();
   const status = $('#adminStatusFilter').value;
   const lista = painel.filhotes.filter(
-    (f) => (status === 'Todos' || f.status === status) && `${f.nome} ${f.raca}`.toLowerCase().includes(busca)
+    (f) => (status === 'Todos' || f.status === status) && `${f.nome || ''} ${f.raca}`.toLowerCase().includes(busca)
   );
 
   if (!lista.length) {
@@ -233,21 +233,21 @@ function renderizarEstoque() {
         <td>
           <div class="inventory-animal">
             <img data-foto src="${escapar(f.foto || FOTO_PADRAO)}" alt="">
-            <div><b>${escapar(f.nome)}</b><small>ID #${f.id}</small></div>
+            <div><b>${escapar(nomeFilhote(f))}</b><small>ID #${f.id}</small></div>
           </div>
         </td>
         <td>${escapar(f.raca)}</td>
         <td>${escapar(f.sexo)} · ${escapar(calcularIdade(f.nascimento))}</td>
         <td><b>${formatarPreco(f.preco)}</b></td>
         <td>
-          <select class="inline-status ${classeStatus(f.status)}" data-status-id="${f.id}" aria-label="Status de ${escapar(f.nome)}">
+          <select class="inline-status ${classeStatus(f.status)}" data-status-id="${f.id}" aria-label="Status de ${escapar(nomeFilhote(f))}">
             ${STATUS.map((s) => `<option ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}
           </select>
         </td>
         <td>
           <div class="row-actions">
-            <button class="icon-btn" data-acao="editar" data-id="${f.id}" aria-label="Editar ${escapar(f.nome)}" title="Editar">✎</button>
-            <button class="icon-btn danger" data-acao="excluir" data-id="${f.id}" aria-label="Excluir ${escapar(f.nome)}" title="Excluir">×</button>
+            <button class="icon-btn" data-acao="editar" data-id="${f.id}" aria-label="Editar ${escapar(nomeFilhote(f))}" title="Editar">✎</button>
+            <button class="icon-btn danger" data-acao="excluir" data-id="${f.id}" aria-label="Excluir ${escapar(nomeFilhote(f))}" title="Excluir">×</button>
           </div>
         </td>
       </tr>`)
@@ -265,7 +265,7 @@ async function mudarStatus(select) {
     const salvo = await Api.salvarFilhote({ ...filhote, status: novoStatus });
     painel.filhotes = painel.filhotes.map((f) => (f.id === id ? salvo : f));
     renderizarTudo();
-    avisar('Status atualizado', `${salvo.nome}: ${novoStatus}`);
+    avisar('Status atualizado', `${nomeFilhote(salvo)}: ${novoStatus}`);
   } catch (erro) {
     select.value = filhote.status; // volta ao valor anterior
     select.disabled = false;
@@ -276,13 +276,13 @@ async function mudarStatus(select) {
 async function excluirFilhote(id) {
   const filhote = painel.filhotes.find((f) => f.id === id);
   if (!filhote) return;
-  if (!confirm(`Excluir ${filhote.nome} do estoque? Essa ação não pode ser desfeita.`)) return;
+  if (!confirm(`Excluir ${nomeFilhote(filhote)} (ID #${filhote.id}) do estoque? Essa ação não pode ser desfeita.`)) return;
 
   try {
     await Api.excluirFilhote(id);
     painel.filhotes = painel.filhotes.filter((f) => f.id !== id);
     renderizarTudo();
-    avisar('Registro excluído', `${filhote.nome} foi removido.`);
+    avisar('Registro excluído', `${nomeFilhote(filhote)} foi removido.`);
   } catch (erro) {
     tratarErro(erro, 'Não foi possível excluir');
   }
@@ -322,9 +322,9 @@ function abrirFormulario(filhote = null) {
 
   if (filhote) {
     const saude = filhote.saude || {};
-    $('#formTitle').textContent = `Editar ${filhote.nome}`;
+    $('#formTitle').textContent = `Editar ${nomeFilhote(filhote)}`;
     $('#dogId').value = filhote.id;
-    $('#dogName').value = filhote.nome;
+    $('#dogName').value = filhote.nome || '';
     $('#dogBreed').value = filhote.raca;
     $('#dogSex').value = filhote.sexo;
     $('#dogBirth').value = filhote.nascimento || '';
@@ -441,7 +441,7 @@ async function salvarFormulario(evento) {
     }
     renderizarTudo();
     fecharModal('dogFormModal');
-    avisar('Cadastro salvo', `${salvo.nome} foi ${filhote.id ? 'atualizado' : 'cadastrado'} no catálogo.`);
+    avisar('Cadastro salvo', `${nomeFilhote(salvo)} foi ${filhote.id ? 'atualizado' : 'cadastrado'} no catálogo.`);
   } catch (erro) {
     tratarErro(erro, 'Não foi possível salvar');
   } finally {

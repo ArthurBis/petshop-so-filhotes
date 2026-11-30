@@ -49,7 +49,7 @@ function filhotesFiltrados() {
     .filter((f) => catalogo.raca === 'Todos' || f.raca === catalogo.raca)
     .filter((f) => sexo === 'Todos' || f.sexo === sexo)
     .filter((f) => !catalogo.soFavoritos || favoritos.has(f.id))
-    .filter((f) => `${f.nome} ${f.raca}`.toLowerCase().includes(busca));
+    .filter((f) => `${f.nome || ''} ${f.raca}`.toLowerCase().includes(busca));
 }
 
 function renderizarCatalogo() {
